@@ -5,8 +5,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "ares-sc2" / "src"))
 sys.path.insert(0, str(ROOT / "ares-sc2"))
 
-from ares import AresBot
-from ares.behaviors.macro import (
+from ares import AresBot  # pyright: ignore[reportMissingImports]
+from ares.behaviors.macro import (  # pyright: ignore[reportMissingImports]
     AutoSupply,
     BuildWorkers,
     ExpansionController,
@@ -15,10 +15,12 @@ from ares.behaviors.macro import (
     Mining,
     ProductionController,
     SpawnController,
+    UpgradeController,
 )
 from sc2 import maps
 from sc2.data import Difficulty, Race
 from sc2.ids.unit_typeid import UnitTypeId
+from sc2.ids.upgrade_id import UpgradeId
 from sc2.main import run_game
 from sc2.player import Bot, Computer
 
@@ -67,7 +69,7 @@ class PTstar(AresBot):
 
         # Macro only starts once the opening is done
         if self.build_order_runner.build_completed:
-            self.register_behavior(self.macro_plan(self.macro_decision()))
+            self.register_behavior(self.macro_plan())
 
     def macro_plan(self) -> MacroPlan:
         # Return a plan for the macro play,
@@ -99,6 +101,10 @@ class PTstar(AresBot):
         
         # Spawn the units
         plan.add(SpawnController(composition))
+
+        plan.add(UpgradeController([UpgradeId.PROTOSSGROUNDWEAPONSLEVEL1, 
+                                    UpgradeId.BLINKTECH,
+                                    UpgradeId.PROTOSSGROUNDARMORSLEVEL1], base_location=self.start_location))
         
         return plan
 
